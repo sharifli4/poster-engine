@@ -1,0 +1,47 @@
+{#- LinkedIn link/landscape post: 1200×627. -#}
+{%- set headline_lines = wrap(speaker.headline, 40, 2) -%}
+{%- set title_lines = wrap(talk.title, 34, 2) -%}
+{%- set meta = [event.date, event.time, event.venue] | select | join("  ·  ") -%}
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{{ theme.background }}"/>
+      <stop offset="1" stop-color="{{ theme.background_alt }}"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{{ theme.accent }}"/>
+      <stop offset="1" stop-color="{{ theme.primary }}"/>
+    </linearGradient>
+    <clipPath id="avatar"><circle cx="230" cy="275" r="150"/></clipPath>
+  </defs>
+  <g font-family="{{ theme.font_family }}">
+  <rect width="1200" height="627" fill="url(#bg)"/>
+  <circle cx="1150" cy="0" r="300" fill="{{ theme.primary }}" opacity="0.16"/>
+
+  <circle cx="230" cy="275" r="164" fill="none" stroke="url(#ring)" stroke-width="9"/>
+  {%- if photo %}
+  <image x="80" y="125" width="300" height="300" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar)" href="{{ photo | safe }}"/>
+  {%- else %}
+  <circle cx="230" cy="275" r="150" fill="{{ theme.primary }}"/>
+  <text x="230" y="315" font-size="110" font-weight="700" text-anchor="middle" fill="{{ theme.text }}">{{ speaker.initials }}</text>
+  {%- endif %}
+
+  <text x="460" y="92" font-size="24" font-weight="700" letter-spacing="4" fill="{{ theme.accent }}">{{ event.community | upper | truncate_chars(40) }} · {{ labels.speaker }}</text>
+  <text x="460" y="160" font-size="52" font-weight="700" fill="{{ theme.text }}">{{ speaker.name | truncate_chars(22) }}</text>
+  <text font-size="26" fill="{{ theme.muted }}">
+    {%- for line in headline_lines %}<tspan x="460" y="{{ 204 + loop.index0 * 34 }}">{{ line }}</tspan>{% endfor -%}
+  </text>
+  <text font-size="40" font-weight="700" fill="{{ theme.text }}">
+    {%- for line in title_lines %}<tspan x="460" y="{{ 330 + loop.index0 * 50 }}">{{ line }}</tspan>{% endfor -%}
+  </text>
+  <text x="460" y="{{ 330 + title_lines | length * 50 + 4 }}" font-size="24" fill="{{ theme.muted }}">{{ event.title | truncate_chars(52) }}</text>
+
+  <rect x="0" y="537" width="1200" height="90" fill="{{ theme.footer }}"/>
+  <text x="80" y="592" font-size="26" font-weight="700" fill="{{ theme.text }}">{{ meta | truncate_chars(logo and 62 or 74) }}</text>
+  {%- if logo %}
+  <image x="940" y="549" width="200" height="66" preserveAspectRatio="xMaxYMid meet" href="{{ logo | safe }}"/>
+  {%- elif labels.cta %}
+  <text x="1120" y="592" font-size="26" font-weight="700" text-anchor="end" fill="{{ theme.accent }}">{{ labels.cta }}</text>
+  {%- endif %}
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+[package]
+name = "poster-engine"
+description = "CLI + HTTP service that turns community events into ready-to-post LinkedIn speaker posters."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "poster-engine"
+path = "src/main.rs"
+
+[dependencies]
+poster-core.workspace = true
+poster-adapters.workspace = true
+anyhow = "1"
+base64.workspace = true
+futures.workspace = true
+uuid = { version = "1", features = ["v4"] }
+hex = "0.4"
+hmac = "0.12"
+sha2 = "0.10"
+url = "2"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+async-trait.workspace = true
+axum = "0.8"
+chrono.workspace = true
+clap = { version = "4", features = ["derive", "env"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde.workspace = true
+serde_json.workspace = true
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "any", "sqlite"] }
+tokio.workspace = true
+toml = "0.8"
+tower = { version = "0.5", features = ["limit"] }
+tower-http = { version = "0.6", features = ["fs", "trace", "timeout", "limit", "request-id", "util", "catch-panic"] }
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+http-body-util = "0.1"

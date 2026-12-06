@@ -1,0 +1,66 @@
+{#- LinkedIn square post: 1200×1200. Variables: see README "Template variables". -#}
+{%- set name_lines = wrap(speaker.name, 17, 2) -%}
+{%- set headline_lines = wrap(speaker.headline, 33, 3) -%}
+{%- set title_lines = wrap(talk.title, 36, 2) -%}
+{%- set desc_lines = wrap(talk.description, 70, 2) -%}
+{%- set meta = [event.date, event.time, event.venue] | select | join("  ·  ") -%}
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{{ theme.background }}"/>
+      <stop offset="1" stop-color="{{ theme.background_alt }}"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{{ theme.accent }}"/>
+      <stop offset="1" stop-color="{{ theme.primary }}"/>
+    </linearGradient>
+    <clipPath id="avatar"><circle cx="330" cy="560" r="200"/></clipPath>
+  </defs>
+  <g font-family="{{ theme.font_family }}">
+  <rect width="1200" height="1200" fill="url(#bg)"/>
+  <circle cx="1120" cy="60" r="420" fill="{{ theme.primary }}" opacity="0.16"/>
+  <circle cx="40" cy="1060" r="260" fill="{{ theme.accent }}" opacity="0.07"/>
+
+  <text x="80" y="118" font-size="28" font-weight="700" letter-spacing="5" fill="{{ theme.accent }}">{{ event.community | upper | truncate_chars(48) }}</text>
+  <text font-size="46" font-weight="700" fill="{{ theme.text }}">
+    {%- for line in wrap(event.title, 42, 2) %}<tspan x="80" y="{{ 182 + loop.index0 * 56 }}">{{ line }}</tspan>{% endfor -%}
+  </text>
+
+  <circle cx="330" cy="560" r="216" fill="none" stroke="url(#ring)" stroke-width="10"/>
+  {%- if photo %}
+  <image x="130" y="360" width="400" height="400" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatar)" href="{{ photo | safe }}"/>
+  {%- else %}
+  <circle cx="330" cy="560" r="200" fill="{{ theme.primary }}"/>
+  <text x="330" y="610" font-size="150" font-weight="700" text-anchor="middle" fill="{{ theme.text }}">{{ speaker.initials }}</text>
+  {%- endif %}
+
+  <rect x="600" y="392" width="{{ 40 + labels.speaker | length * 17 }}" height="48" rx="24" fill="{{ theme.accent }}"/>
+  <text x="{{ 620 + labels.speaker | length * 8.5 }}" y="424" font-size="22" font-weight="700" letter-spacing="3" text-anchor="middle" fill="{{ theme.background }}">{{ labels.speaker }}</text>
+  <text font-size="54" font-weight="700" fill="{{ theme.text }}">
+    {%- for line in name_lines %}<tspan x="600" y="{{ 512 + loop.index0 * 62 }}">{{ line }}</tspan>{% endfor -%}
+  </text>
+  {%- set hy = 512 + name_lines | length * 62 %}
+  <text font-size="30" fill="{{ theme.muted }}">
+    {%- for line in headline_lines %}<tspan x="600" y="{{ hy + loop.index0 * 40 }}">{{ line }}</tspan>{% endfor -%}
+  </text>
+
+  <rect x="80" y="822" width="1040" height="2" fill="{{ theme.muted }}" opacity="0.3"/>
+  <text x="80" y="874" font-size="22" font-weight="700" letter-spacing="4" fill="{{ theme.accent }}">{{ labels.talk }}</text>
+  <text font-size="48" font-weight="700" fill="{{ theme.text }}">
+    {%- for line in title_lines %}<tspan x="80" y="{{ 934 + loop.index0 * 58 }}">{{ line }}</tspan>{% endfor -%}
+  </text>
+  {%- set dy = 934 + title_lines | length * 58 %}
+  <text font-size="26" fill="{{ theme.muted }}">
+    {%- for line in desc_lines %}{% if dy + loop.index0 * 36 < 1100 %}<tspan x="80" y="{{ dy + loop.index0 * 36 }}">{{ line }}</tspan>{% endif %}{% endfor -%}
+  </text>
+
+  <rect x="0" y="1110" width="1200" height="90" fill="{{ theme.footer }}"/>
+  <text x="80" y="1165" font-size="28" font-weight="700" fill="{{ theme.text }}">{{ meta | truncate_chars(logo and 60 or 72) }}</text>
+  {%- if labels.cta and not logo %}
+  <text x="1120" y="1166" font-size="28" font-weight="700" text-anchor="end" fill="{{ theme.accent }}">{{ labels.cta }}</text>
+  {%- endif %}
+  {%- if logo %}
+  <image x="940" y="1122" width="200" height="66" preserveAspectRatio="xMaxYMid meet" href="{{ logo | safe }}"/>
+  {%- endif %}
+  </g>
+</svg>

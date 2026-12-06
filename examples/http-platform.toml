@@ -1,0 +1,49 @@
+# Pull events from any REST API. Example shape:
+# { "data": { "uuid": "…", "name": "…", "group": { "name": "…" }, "start_time": "2026-12-18T19:00:00+04:00",
+#             "location": { "title": "…" }, "link": "…",
+#             "agenda": [ { "id": 1, "title": "…", "summary": "…",
+#                           "presenters": [ { "display_name": "…", "role": "…", "org": "…", "linkedin": "…" } ] } ] } }
+
+[source]
+kind = "http"
+url = "https://api.events.example.com/v2/events/{event_id}"
+headers = { Authorization = "Bearer ${EVENTS_API_TOKEN}" }
+
+[source.mapping]
+root = "/data"
+id = "/uuid"
+title = "/name"
+community = "/group/name"
+starts_at = "/start_time"
+venue = "/location/title"
+url = "/link"
+talks = "/agenda"
+
+[source.mapping.talk]
+id = "/id"
+title = "/title"
+description = "/summary"
+speakers = "/presenters"          # one poster per presenter
+
+[source.mapping.talk.speaker]
+name = "/display_name"
+job_title = "/role"
+company = "/org"
+linkedin_url = "/linkedin"
+photo_url = "/avatar"
+
+# The same mapping format is used for raw webhooks posted to /v1/ingest:
+# [server.ingest_mapping] …
+
+[output.webhook]                  # push results back into the platform / Zapier / n8n
+url = "https://hooks.example.com/poster-ready"
+secret = "${POSTER_WEBHOOK_SECRET}"
+
+[linkedin_consent]
+client_id = "${LINKEDIN_CLIENT_ID}"
+client_secret = "${LINKEDIN_CLIENT_SECRET}"
+public_url = "https://posters.example.com"
+state_secret = "${POSTER_STATE_SECRET}"
+
+[server]
+api_key = "${POSTER_API_KEY}"

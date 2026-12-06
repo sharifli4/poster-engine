@@ -1,0 +1,14 @@
+🎤 Meet our speaker: {{ speaker.name }}{% if speaker.headline %} — {{ speaker.headline }}{% endif %}
+
+{{ event.community }} is excited to welcome {{ speaker.first_name }} at {{ event.title }} with the talk:
+“{{ talk.title }}”
+{% if talk.description %}
+{{ talk.description | truncate_chars(700) }}
+{% endif %}
+{% if event.date %}📅 {{ event.date }}{% if event.time %} · {{ event.time }}{% endif %}
+{% endif %}{% if event.venue %}📍 {{ event.venue }}
+{% endif %}{% if event.url %}🎟️ Register: {{ event.url }}
+{% endif %}{% if speaker.linkedin_url %}
+Connect with {{ speaker.first_name }}: {{ speaker.linkedin_url }}
+{% endif %}
+{{ hashtags }}

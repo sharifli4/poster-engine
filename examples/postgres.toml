@@ -1,0 +1,36 @@
+# Attach to an existing Postgres community database with your own schema.
+# Queries must alias columns to the names below and return TEXT (cast where needed).
+
+[source]
+kind = "sql"
+url = "${DATABASE_URL}"   # postgres://user:pass@db:5432/community
+event_query = """
+SELECT e.id::text AS id, e.name AS title, c.name AS community,
+       to_char(e.starts_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS starts_at,
+       v.name AS venue, e.public_url AS url
+FROM events e
+JOIN communities c ON c.id = e.community_id
+LEFT JOIN venues v ON v.id = e.venue_id
+WHERE e.id::text = $1
+"""
+talks_query = """
+SELECT s.id::text AS id, s.title, coalesce(s.abstract, '') AS description,
+       to_char(s.starts_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS starts_at,
+       p.full_name AS speaker_name, coalesce(p.headline, '') AS speaker_job_title,
+       p.company AS speaker_company, p.linkedin_url AS speaker_linkedin_url,
+       p.avatar_url AS speaker_photo_url
+FROM sessions s
+JOIN people p ON p.id = s.speaker_id
+WHERE s.event_id::text = $1 AND s.status = 'confirmed'
+ORDER BY s.starts_at, s.id
+"""
+
+[formatting]
+hashtags = ["MyCommunity", "TechTalks"]
+
+[output]
+dir = "/data/out"
+public_base_url = "https://posters.example.com/artifacts"
+
+[server]
+api_key = "${POSTER_API_KEY}"
