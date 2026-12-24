@@ -177,6 +177,24 @@ pub fn collect<R: BufRead, W: Write>(p: &mut Prompter<R, W>) -> Result<Answers> 
     Ok(Answers { event, photos, photo_files })
 }
 
+/// Offers to save the event as JSON and returns the file written, if any. A folder gets
+/// `<event id>.json` inside it. A failed write asks again, so the answers are never lost.
+pub fn save_event<R: BufRead, W: Write>(p: &mut Prompter<R, W>, event: &Event) -> Result<Option<PathBuf>> {
+    let json = serde_json::to_vec_pretty(event)?;
+    p.ask("Save the event as JSON to re-run later (file or folder)", false, None, |s| {
+        let mut path = expand_home(s);
+        if path.is_dir() {
+            path.push(format!("{}.json", event.id));
+            // The user didn't type this name, so don't overwrite it silently.
+            if path.exists() {
+                return Err(format!("{} already exists; enter a full file path to overwrite it", path.display()));
+            }
+        }
+        std::fs::write(&path, &json).map_err(|e| format!("can't write {}: {e}", path.display()))?;
+        Ok(path)
+    })
+}
+
 /// Reads and checks a photo file. Returns its path and base64 contents.
 fn load_photo(raw: &str) -> Result<(PathBuf, String), String> {
     let path = expand_home(raw);
@@ -293,6 +311,30 @@ mod tests {
         let (answers, _) = run("Only a title\n");
         let Err(err) = answers else { panic!("expected an error") };
         assert!(err.to_string().contains("input ended"));
+    }
+
+    #[test]
+    fn saving_accepts_a_folder_and_reprompts_on_failure() {
+        let dir = tempfile::tempdir().unwrap();
+        let (answers, _) = run("Meetup\nRust Baku\n\n\n\n\nTalk\n\nLeyla\n\n\n\n\nn\n");
+        let event = answers.unwrap().event;
+        let save = |input: String| {
+            let mut out = Vec::new();
+            let path = save_event(&mut Prompter::new(Cursor::new(input), &mut out), &event).unwrap();
+            (path, String::from_utf8(out).unwrap())
+        };
+        let folder = dir.path().display();
+        let expected = dir.path().join("meetup.json");
+
+        let (path, out) = save(format!("{folder}/missing/event.json\n{folder}\n"));
+        assert!(out.contains("can't write"));
+        assert_eq!(path.as_ref(), Some(&expected));
+        let saved: Event = serde_json::from_slice(&std::fs::read(&expected).unwrap()).unwrap();
+        assert_eq!(saved.id, event.id);
+
+        let (path, out) = save(format!("{folder}\n\n"));
+        assert!(out.contains("already exists"));
+        assert_eq!(path, None);
     }
 
     #[test]

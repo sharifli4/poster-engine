@@ -175,10 +175,8 @@ async fn execute(cli: Cli) -> Result<ExitCode> {
 
             let mut prompter = wizard::Prompter::new(std::io::stdin().lock(), std::io::stderr());
             let answers = wizard::collect(&mut prompter)?;
-            let save = prompter.text("Save the event as JSON to re-run later (file path)", false)?;
-            if let Some(path) = save {
-                std::fs::write(&path, serde_json::to_vec_pretty(&answers.event)?)
-                    .with_context(|| format!("writing {path}"))?;
+            if let Some(path) = wizard::save_event(&mut prompter, &answers.event)? {
+                let path = path.display().to_string();
                 let mut cmd = String::from("poster-engine");
                 if cli.config.exists() {
                     cmd += &format!(" -c {}", wizard::shell_quote(&cli.config.display().to_string()));
